@@ -1,16 +1,17 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: (template) → 1.0.0
-Bump rationale: Initial ratification — first concrete constitution for Orrery.
-Modified principles: all five defined from scratch (replaced template placeholders).
-Added sections: Core Principles (5), Technology & Operations Constraints,
-  Development Workflow & Quality Gates, Governance.
+Version change: 1.0.0 → 1.1.0
+Bump rationale: MINOR — added Principle VI (Distinct Visual Craft) after the user
+  elevated visual appeal to a non-negotiable and we completed competitor/design research.
+Modified principles: none redefined; one added (VI).
+Added sections: Core Principles VI; references to docs/DESIGN-LANGUAGE.md and docs/DATA-SOURCES.md.
 Removed sections: none.
 Templates requiring review for alignment:
-  ✅ plan-template.md      — Constitution Check gate consumes these principles
-  ✅ spec-template.md      — scope/requirements consistent (no mandated sections added/removed)
-  ✅ tasks-template.md     — task categories (observability/ops/verify) align with Principles III & V
+  ✅ plan-template.md      — Constitution Check now also grades visual-craft compliance
+  ✅ spec-template.md      — visual/experience requirements permitted as observable behavior
+  ✅ tasks-template.md     — task categories unaffected
+New reference docs: docs/DESIGN-LANGUAGE.md (visual identity), docs/DATA-SOURCES.md (sourcing+freshness).
 Deferred TODOs: none.
 -->
 
@@ -62,6 +63,18 @@ the user MUST be in Central Time (America/Chicago); stored timestamps stay UTC. 
 gates stop a wrong assumption from compounding across seven phases; reality-checks are the only
 proof a live monitor is actually live.
 
+### VI. Distinct Visual Craft (NON-NEGOTIABLE)
+Orrery MUST look deliberately designed, not generically generated. Every surface MUST follow
+`docs/DESIGN-LANGUAGE.md`: a photoreal Earth stage, the glowing intelligence-layer data
+language (animated arcs and pulse rings, emissive markers — never static default dots),
+cinematic post-processing (bloom + atmospheric rim), a tight palette built on a single accent
+hue against deep blue-black, and a chosen non-default typeface. The "generic AI" tells are
+banned: default framework greys, purple gradients, rainbow data colors, default fonts, emoji
+icons, evenly-spaced card grids, and motionless layers. Live events MUST animate. **Rationale:**
+the user's strongest stated requirement is that Orrery be visually striking and unlike the
+sea of look-alike AI builds; this is a primary acceptance criterion, not polish deferred to
+the end.
+
 ## Technology & Operations Constraints
 
 - **Secrets:** `.env` is chmod 600 and never committed; `.gitignore` excludes it. The Cesium
@@ -93,4 +106,4 @@ a principle, MINOR for adding one or materially expanding guidance, PATCH for cl
 Every plan MUST pass its Constitution Check; unjustified complexity or stack deviation is
 grounds to reject the plan.
 
-**Version**: 1.0.0 | **Ratified**: 2026-06-13 | **Last Amended**: 2026-06-13
+**Version**: 1.1.0 | **Ratified**: 2026-06-13 | **Last Amended**: 2026-06-13

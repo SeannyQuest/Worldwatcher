@@ -8,6 +8,25 @@
 
 **Input**: User description: "Phase 1: photoreal interactive 3D globe with real-time day/night lighting and a time control"
 
+## Clarifications
+
+### Session 2026-06-13
+
+- **Q: What core visual direction should Orrery commit to?** → **A: Photoreal Hybrid.**
+  Photoreal Earth as the stage; the glowing OSINT data language (animated arcs, pulse rings,
+  emissive markers) as the layers; cinematic bloom + atmospheric rim; dark glass "command-deck"
+  UI with a single accent hue and a non-default typeface; seamless zoom to space as the
+  signature move. Visual appeal is a primary (non-negotiable) acceptance criterion per
+  Constitution Principle VI. Full direction: `docs/DESIGN-LANGUAGE.md`.
+- **Q: How is data kept up to date and where is it sourced?** → Out of scope for Phase 1 (no
+  live data layers here), but recorded for downstream phases in `docs/DATA-SOURCES.md`:
+  streaming feeds push in real time, pollers tick at each source's natural cadence, Redis holds
+  hot/latest + Neon holds ~24h history, with per-layer freshness shown in the UI.
+- **Q: Internet dependence of the Phase-1 basemap?** → Accepted tradeoff: Phase 1 may fetch
+  photoreal imagery from an external provider; full offline-basemap resilience is deferred to a
+  later phase, bridged by graceful degradation (FR-010). Always-on resilience of *live feeds*
+  is unaffected (later phases).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Glance at a living planet (Priority: P1)
@@ -121,6 +140,17 @@ confirm the display returns to live tracking.
 - **FR-010**: When base imagery is unavailable, the system MUST degrade visibly to a
   recognizable globe rather than a blank or error screen, and recover automatically when
   imagery returns.
+- **FR-011**: The globe MUST be presented against a star/space backdrop on a deep blue-black
+  field (not pure black, not a flat gray UI background).
+- **FR-012**: Bright/emissive elements and the planet's limb MUST exhibit a soft cinematic
+  glow (bloom + atmospheric rim), so the scene reads as crafted rather than a flat render —
+  visible even in Phase 1 with no data layers present.
+- **FR-013**: All on-screen chrome (the time control and any controls) MUST use the dark
+  "command-deck" glass treatment with a single accent hue and a chosen non-default typeface,
+  per `docs/DESIGN-LANGUAGE.md`; framework-default styling and the documented "generic AI"
+  tells are prohibited.
+- **FR-014**: In the absence of interaction, the globe MUST exhibit gentle ambient motion
+  (e.g. slow auto-rotation) rather than sitting perfectly static.
 
 ### Key Entities *(include if feature involves data)*
 
@@ -145,6 +175,12 @@ confirm the display returns to live tracking.
   screen with no stretching or letterboxing.
 - **SC-006**: Left running unattended for several hours, live lighting remains correct with
   no visible time drift.
+- **SC-007**: A first-time viewer shown the Phase-1 globe describes it as visually striking /
+  cinematic — specifically: a visible atmospheric halo, glow on bright elements, a star
+  backdrop, and a single coherent accent color are all present; none of the documented
+  "generic AI" tells appear.
+- **SC-008**: With no interaction, the scene is in gentle motion (not static), and any control
+  on screen uses the glass/accent/typeface treatment rather than framework defaults.
 
 ## Assumptions
 
