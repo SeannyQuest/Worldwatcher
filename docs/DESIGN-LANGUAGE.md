@@ -29,8 +29,9 @@ Takeaway: the genre standard is a **flat stylized dark sphere**. We deliberately
   avoided — blue-black reads richer.
 - **Ocean/night Earth:** the photoreal imagery carries the midtones; we do not recolor land.
 - **Single accent hue:** one signature color used for primary highlights, selection, and the
-  brand. Default proposal: **cyan-teal** (`#3FE0D0`-ish) — distinct from worldmonitor's
-  red/amber war-room palette, reads "instrument panel / cislunar," not "threat board."
+  brand. **LOCKED: cyan-teal `#3FE0D0`** (approved 2026-06-13) — distinct from worldmonitor's
+  red/amber war-room palette, reads "instrument panel / cislunar," not "threat board." A future
+  change is a deliberate design decision, not an implementer's choice.
 - **Semantic layer colors (restrained, max ~5):** quakes amber, fires orange-red, weather
   cool blue, flights warm white, ships pale green, events the accent. No rainbow. Each layer
   is ONE hue with brightness/size encoding intensity — never a categorical rainbow ramp.
@@ -63,9 +64,9 @@ Static layers are banned. Required animated treatments:
 
 - Translucent dark **glass panels** (subtle blur/backdrop), thin 1px hairline borders in the
   accent at low opacity. No solid framework-gray cards.
-- **Typography:** a chosen non-default face. Proposal: a technical grotesk for UI (e.g.
-  Space Grotesk / Geist) + a mono for readouts/coordinates/timestamps (e.g. JetBrains Mono).
-  Never default system-ui everywhere.
+- **Typography (LOCKED 2026-06-13):** **Space Grotesk** for UI + **JetBrains Mono** for
+  readouts/coordinates/timestamps, self-hosted via `next/font`. Never default system-ui
+  everywhere. A future change is a deliberate design decision, not an implementer's choice.
 - **Chrome is minimal and edge-docked** so the planet owns the center. Layer toggles, search,
   fly-to presets, and the timeline scrubber float as glass; they fade in ambient mode.
 - **Per-layer freshness indicator:** a small "updated 12s ago" readout per active layer (ties

@@ -1,10 +1,11 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.0.0 → 1.1.0
-Bump rationale: MINOR — added Principle VI (Distinct Visual Craft) after the user
-  elevated visual appeal to a non-negotiable and we completed competitor/design research.
-Modified principles: none redefined; one added (VI).
+Version change: 1.1.0 → 1.1.1
+Bump rationale: PATCH — analyze remediation: standardized the Ion token env name to
+  NEXT_PUBLIC_CESIUM_ION_TOKEN and sanctioned Tailwind in the stack. (1.1.0 added Principle VI
+  — Distinct Visual Craft — after visual appeal became a non-negotiable + design research.)
+Modified principles: none redefined; one added in 1.1.0 (VI); II clarified (Tailwind) in 1.1.1.
 Added sections: Core Principles VI; references to docs/DESIGN-LANGUAGE.md and docs/DATA-SOURCES.md.
 Removed sections: none.
 Templates requiring review for alignment:
@@ -34,9 +35,11 @@ defining property is that the wall display never goes dark.
 
 ### II. Toto-Native Stack Discipline
 The stack is fixed: Next.js 16, **Bun** (never `npm`), **Prisma 6** (never 7 — url-in-schema
-breaks on 7), Upstash Redis, TypeScript throughout. Reuse the trendlinev9 Redis (namespaced
-keys) and a dedicated Orrery Neon database. Builds and scripts MUST invoke `bun`. Deviation
-from this stack requires a constitution amendment, not an ad-hoc choice. **Rationale:** a
+breaks on 7), Upstash Redis, TypeScript throughout, with **Tailwind CSS** as the styling
+utility layer (the design language in `docs/DESIGN-LANGUAGE.md` — not framework defaults —
+dictates the actual look). Reuse the trendlinev9 Redis (namespaced keys) and a dedicated Orrery
+Neon database. Builds and scripts MUST invoke `bun`. Replacing any of these requires a
+constitution amendment, not an ad-hoc choice. **Rationale:** a
 known-good stack on this exact box removes a whole class of environment failures.
 
 ### III. Fail Loud in Ingesters (NON-NEGOTIABLE)
@@ -78,7 +81,8 @@ the end.
 ## Technology & Operations Constraints
 
 - **Secrets:** `.env` is chmod 600 and never committed; `.gitignore` excludes it. The Cesium
-  Ion token is browser-side but still never committed. Required env: `CESIUM_ION_TOKEN`,
+  Ion token is browser-side but still never committed; because it is consumed in the browser it
+  MUST carry Next's `NEXT_PUBLIC_` prefix. Required env: `NEXT_PUBLIC_CESIUM_ION_TOKEN`,
   `NASA_FIRMS_KEY`, `AISSTREAM_KEY`, `UPSTASH_REDIS_REST_URL`/`_TOKEN`, `DATABASE_URL` +
   `DATABASE_URL_UNPOOLED`.
 - **Data sources:** free tier only — GDELT, adsb.fi/airplanes.live, aisstream.io, USGS, NWS +
@@ -106,4 +110,4 @@ a principle, MINOR for adding one or materially expanding guidance, PATCH for cl
 Every plan MUST pass its Constitution Check; unjustified complexity or stack deviation is
 grounds to reject the plan.
 
-**Version**: 1.1.0 | **Ratified**: 2026-06-13 | **Last Amended**: 2026-06-13
+**Version**: 1.1.1 | **Ratified**: 2026-06-13 | **Last Amended**: 2026-06-13

@@ -111,6 +111,20 @@ purely about the globe.
 
 **Alternatives**: stand up the DB now — rejected; no Phase-1 requirement reads or writes data.
 
+## R9. Camera controls (FR-005: rotate/zoom/tilt, "no gimbal confusion")
+
+**Decision**: Use Cesium's default `ScreenSpaceCameraController` for pointer + touch rotate/zoom/
+tilt; do not build a custom controller in Phase 1. Keep `enableTilt`/`enableRotate`/`enableZoom`
+on; clamp `minimumZoomDistance`/`maximumZoomDistance` to the near-Earth band (per data-model View
+State validation) so the user can't fall through the globe or drift to nowhere.
+
+**Rationale**: Cesium's controller already handles continuous, orientation-coherent globe
+manipulation across mouse and touch; reimplementing it would add risk for no benefit. The space
+continuum (Phase 4) will widen the zoom clamp and add fly-to presets, not replace the controller.
+
+**Alternatives**: custom camera rig — rejected for Phase 1 (unnecessary); revisit only if the
+default controller proves jittery on the Spark.
+
 ## Open risks carried into tasks
 
 - Bloom + ambient-occlusion together render incorrectly in Cesium (known upstream issue #6847) —

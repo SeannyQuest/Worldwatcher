@@ -168,17 +168,18 @@ confirm the display returns to live tracking.
 - **SC-002**: At launch, the rendered day/night terminator matches an independent day/night
   reference for the current time within a visibly small margin (no obvious mismatch).
 - **SC-003**: During continuous rotation and zoom, motion remains smooth with no perceptible
-  stutter on the target display.
+  stutter on the target display (engineering target ≥60 fps; no sustained drops below ~30 fps).
 - **SC-004**: Moving the time control to a specified time visibly relocates the terminator
   to the correct position for that time, and selecting "now" restores live tracking.
 - **SC-005**: After a window resize or at common display resolutions, the globe fills the
   screen with no stretching or letterboxing.
-- **SC-006**: Left running unattended for several hours, live lighting remains correct with
-  no visible time drift.
-- **SC-007**: A first-time viewer shown the Phase-1 globe describes it as visually striking /
-  cinematic — specifically: a visible atmospheric halo, glow on bright elements, a star
-  backdrop, and a single coherent accent color are all present; none of the documented
-  "generic AI" tells appear.
+- **SC-006**: (Post-gate soak — verified by a long-run check, not part of the blocking gate.)
+  Left running unattended for several hours, live lighting remains correct with no visible time
+  drift — the clock stays within a small tolerance of wall-clock time.
+- **SC-007**: The Phase-1 globe exhibits ALL of: a visible atmospheric halo, glow (bloom) on
+  bright elements, a star backdrop on a deep blue-black field, and a single coherent accent
+  color — and NONE of the documented "generic AI" tells (per `docs/DESIGN-LANGUAGE.md`
+  ban-list) appear. (Objective presence/absence checklist — no subjective rating.)
 - **SC-008**: With no interaction, the scene is in gentle motion (not static), and any control
   on screen uses the glass/accent/typeface treatment rather than framework defaults.
 
