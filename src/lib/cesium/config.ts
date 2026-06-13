@@ -24,7 +24,9 @@ export const SCENE_TUNING = {
   bloom: { glowOnly: false, contrast: 128, brightness: -0.35, delta: 1, sigma: 2, stepSize: 1 },
   // Atmosphere limb brightness shift; 0 = neutral, negative lets space bleed at the edge.
   atmosphereBrightnessShift: 0.0,
-  // Ambient idle auto-rotation rate (radians/sec) and idle-resume delay (FR-014, A3 = 10s).
-  autoRotateRadiansPerSec: 0.025,
-  idleResumeMs: 10_000,
+  // Ambient idle auto-rotation rate, radians PER SECOND orbiting Earth's polar
+  // axis. Time-based so the speed is identical at any frame rate. 0.05 rad/s
+  // ≈ 2.9°/s (a full turn in ~125s — a slow, ambient drift). (FR-014)
+  autoRotateRadPerSec: 0.05,
+  idleResumeMs: 10_000, // idle-resume delay (A3)
 } as const;

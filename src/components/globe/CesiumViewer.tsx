@@ -10,7 +10,7 @@ import "cesium/Build/Cesium/Widgets/widgets.css";
 
 import { useEffect, useRef } from "react";
 import { Viewer as ResiumViewer, type CesiumComponentRef } from "resium";
-import { Terrain, type Viewer as CesiumViewerInstance } from "cesium";
+import { Cartesian3, Terrain, type Viewer as CesiumViewerInstance } from "cesium";
 import { applySceneFx } from "@/lib/cesium/scene-fx";
 
 /**
@@ -24,59 +24,88 @@ export default function CesiumViewer() {
   const idleTimer = useRef<number | null>(null);
 
   useEffect(() => {
-    const viewer = ref.current?.cesiumElement;
-    if (!viewer) return;
+    let raf = 0;
+    let teardown: (() => void) | undefined;
 
-    // World terrain (default Ion world imagery is already the base layer).
-    try {
-      viewer.scene.setTerrain(Terrain.fromWorldTerrain());
-    } catch (err) {
-      // Principle III + FR-010: log, then degrade to the ellipsoid globe.
-      console.error("[orrery] world terrain failed to load; continuing on ellipsoid", err);
-    }
-
-    // Cinematic look (FR-002/003/004/011/012).
-    try {
-      applySceneFx(viewer);
-    } catch (err) {
-      console.error("[orrery] applySceneFx failed", err);
-    }
-
-    // Surface any imagery tile errors instead of failing silently (FR-010).
-    const imageryErr = (provider: unknown, err?: unknown) =>
-      console.error("[orrery] imagery tile load error", err ?? provider);
-    viewer.scene.imageryLayers.layerAdded?.addEventListener?.(() => {});
-    viewer.imageryLayers
-      .get(0)
-      ?.imageryProvider?.errorEvent?.addEventListener?.(imageryErr);
-
-    // Ambient auto-rotation while idle (FR-014). Paused during interaction.
-    const onTick = () => {
-      if (!interacting.current && !viewer.isDestroyed()) {
-        viewer.scene.camera.rotateRight(SCENE_TUNING.autoRotateRadiansPerSec / 60);
+    // resium populates ref.current.cesiumElement asynchronously — the first
+    // effect run can see null. Poll a frame at a time until the viewer exists,
+    // THEN wire everything up (otherwise setup silently no-ops).
+    const waitForViewer = () => {
+      const viewer = ref.current?.cesiumElement;
+      if (!viewer || viewer.isDestroyed()) {
+        raf = requestAnimationFrame(waitForViewer);
+        return;
       }
+      teardown = setupViewer(viewer);
     };
-    viewer.clock.onTick.addEventListener(onTick);
 
-    // Any input pauses rotation; it resumes after a 10s idle window (A3).
-    const markInteract = () => {
-      interacting.current = true;
-      if (idleTimer.current) window.clearTimeout(idleTimer.current);
-      idleTimer.current = window.setTimeout(() => {
-        interacting.current = false;
-      }, SCENE_TUNING.idleResumeMs);
+    const setupViewer = (viewer: CesiumViewerInstance): (() => void) => {
+      console.info("[orrery] viewer ready — applying scene fx + ambient rotation");
+      if (process.env.NODE_ENV !== "production") {
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        (window as any).__orreryViewer = viewer; // dev-only verification hook
+      }
+
+      // World terrain (default Ion world imagery is already the base layer).
+      try {
+        viewer.scene.setTerrain(Terrain.fromWorldTerrain());
+      } catch (err) {
+        // Principle III + FR-010: log, then degrade to the ellipsoid globe.
+        console.error("[orrery] world terrain failed to load; continuing on ellipsoid", err);
+      }
+
+      // Cinematic look (FR-002/003/004/011/012).
+      try {
+        applySceneFx(viewer);
+      } catch (err) {
+        console.error("[orrery] applySceneFx failed", err);
+      }
+
+      // Keep the render loop continuous so ambient rotation animates every frame.
+      viewer.scene.requestRenderMode = false;
+
+      // Ambient auto-rotation while idle (FR-014). Paused during interaction.
+      // rotate() about Earth's polar axis (UNIT_Z) ORBITS the globe — unlike
+      // rotateRight(), which only pans the camera's own view. Time-based (dt)
+      // so angular speed is frame-rate independent.
+      let lastTime = performance.now();
+      const onTick = () => {
+        const now = performance.now();
+        const dt = (now - lastTime) / 1000;
+        lastTime = now;
+        if (!interacting.current && !viewer.isDestroyed() && dt > 0 && dt < 1) {
+          viewer.scene.camera.rotate(Cartesian3.UNIT_Z, SCENE_TUNING.autoRotateRadPerSec * dt);
+        }
+      };
+      viewer.clock.onTick.addEventListener(onTick);
+
+      // Any input pauses rotation; it resumes after a 10s idle window (A3).
+      const markInteract = () => {
+        interacting.current = true;
+        if (idleTimer.current) window.clearTimeout(idleTimer.current);
+        idleTimer.current = window.setTimeout(() => {
+          interacting.current = false;
+        }, SCENE_TUNING.idleResumeMs);
+      };
+      const canvas = viewer.canvas;
+      canvas.addEventListener("pointerdown", markInteract);
+      canvas.addEventListener("wheel", markInteract, { passive: true });
+      window.addEventListener("keydown", markInteract);
+
+      return () => {
+        if (!viewer.isDestroyed()) viewer.clock.onTick.removeEventListener(onTick);
+        canvas.removeEventListener("pointerdown", markInteract);
+        canvas.removeEventListener("wheel", markInteract);
+        window.removeEventListener("keydown", markInteract);
+        if (idleTimer.current) window.clearTimeout(idleTimer.current);
+      };
     };
-    const canvas = viewer.canvas;
-    canvas.addEventListener("pointerdown", markInteract);
-    canvas.addEventListener("wheel", markInteract, { passive: true });
-    window.addEventListener("keydown", markInteract);
+
+    waitForViewer();
 
     return () => {
-      if (!viewer.isDestroyed()) viewer.clock.onTick.removeEventListener(onTick);
-      canvas.removeEventListener("pointerdown", markInteract);
-      canvas.removeEventListener("wheel", markInteract);
-      window.removeEventListener("keydown", markInteract);
-      if (idleTimer.current) window.clearTimeout(idleTimer.current);
+      cancelAnimationFrame(raf);
+      teardown?.();
     };
   }, []);
 
