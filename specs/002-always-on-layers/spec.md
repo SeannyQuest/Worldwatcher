@@ -22,6 +22,16 @@
   glowing OSINT data language (animated pulse rings, emissive accent markers) per
   `docs/DESIGN-LANGUAGE.md` — never static default dots. Sourcing/freshness model:
   `docs/DATA-SOURCES.md`.
+- **Q: Which earthquakes to show?** → **A: M2.5+ over the past day** (USGS "2.5_day" feed). Best
+  balance of liveness, readable density, and performance — a few hundred quakes refreshing every few
+  minutes.
+- **Q: Which world events to show?** → **A: Top-salient, capped.** Show the most-covered/notable
+  geolocated GDELT events each cycle, capped to a few hundred — readable and meaningful, with no topic
+  restriction (not theme-filtered to conflict/etc.).
+- **Q: How does the display get new data?** → **A: Client polls the snapshot API** (~30–60s per
+  layer). Simple and robust for minute-scale feeds; SSE push is deferred to Phase 3's real-time
+  flights/ships. The ingester still runs continuously and writes the hot snapshot; only the
+  display→server channel is pull, not push.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -163,8 +173,11 @@ shows a "last updated" indication that advances as data refreshes, and visibly f
 
 ## Assumptions
 
-- Sources are **USGS** (earthquakes) and **GDELT** (events) — both free and **no API key**, matching
-  the "no keys" intent for this phase.
+- Sources are **USGS** (earthquakes, the M2.5+ past-day feed) and **GDELT** (events, top-salient
+  capped to a few hundred) — both free and **no API key**, matching the "no keys" intent.
+- The display gets fresh data by **polling the snapshot API every ~30–60s** per layer; SSE push is a
+  Phase-3 concern. A capped event count and quake-tier choice keep marker density readable and the
+  globe responsive even during a swarm/burst.
 - This phase covers ONLY earthquakes and events. Flights, ships, satellites, weather, fires, and the
   space continuum are later phases.
 - ~24h retention and time-scrubbing of live layers is **Phase 6** — out of scope here; Phase 2 shows
