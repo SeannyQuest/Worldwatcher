@@ -1,0 +1,25 @@
+# Secrets — NEVER commit (real Upstash/Neon/Cesium/FIRMS/AIS keys live here)
+.env
+.env.*
+!.env.example
+
+# Agent folders may cache credentials/auth tokens
+.claude/settings.local.json
+
+# Dependencies / build
+node_modules/
+.next/
+out/
+dist/
+build/
+
+# Cesium static assets copied at build time
+public/cesium/
+
+# Prisma
+prisma/*.db
+prisma/migrations/dev.db*
+
+# Logs / OS
+*.log
+.DS_Store
