@@ -23,7 +23,9 @@ export default function EntityDetailCard({ viewer }: { viewer: Viewer }) {
       setBag(value ?? null);
     };
     viewer.selectedEntityChanged.addEventListener(handler);
-    return () => viewer.selectedEntityChanged.removeEventListener(handler);
+    return () => {
+      viewer.selectedEntityChanged.removeEventListener(handler);
+    };
   }, [viewer]);
 
   if (!bag) return null;

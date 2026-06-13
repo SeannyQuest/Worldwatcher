@@ -88,13 +88,13 @@ description: "Task list for 002-always-on-layers"
 
 ## Phase 6: Polish & the Always-On Units (the gate)
 
-- [ ] T022 [P] `deploy/systemd/orrery-server.service`: `bun run start`, `Restart=always`, `EnvironmentFile=%h/Projects/orrery/.env`, `WorkingDirectory`, `WantedBy=default.target` (U1)
-- [ ] T023 [P] `deploy/systemd/orrery-ingester.service`: `bun run src/scripts/ingest/index.ts`, same hardening (Restart=always, EnvironmentFile, WantedBy=default.target)
-- [ ] T024 `deploy/systemd/install.sh`: copy units → `~/.config/systemd/user/`, `daemon-reload`, `enable --now` both; print status
-- [ ] T025 [P] Playwright `tests/e2e/layers.spec.ts`: quake + event markers present, toggle hides/shows a layer, freshness indicator rendered, entity card appears on select
-- [ ] T026 Run `quickstart.md` checks 1–8; cross-check one quake against the USGS site (SC-001–004, 006–008)
-- [ ] T027 **Always-on gate (SC-005)**: `systemctl --user restart orrery-ingester orrery-server` → recovers; then full `reboot` → both units come back enabled and data resumes within minutes (`journalctl --user -u orrery-ingester` shows pollers ticking)
-- [ ] T028 [P] Update `README.md` (+ `.env` note): how to run the ingester + the two units; Phase-2 verification
+- [x] T022 [P] `deploy/systemd/orrery-server.service`: `bun run start`, `Restart=always`, `EnvironmentFile=%h/Projects/orrery/.env`, `WorkingDirectory`, `WantedBy=default.target` (U1)
+- [x] T023 [P] `deploy/systemd/orrery-ingester.service`: `bun run src/scripts/ingest/index.ts`, same hardening (Restart=always, EnvironmentFile, WantedBy=default.target)
+- [x] T024 `deploy/systemd/install.sh`: copy units → `~/.config/systemd/user/`, `daemon-reload`, `enable --now` both; print status
+- [x] T025 [P] Playwright `tests/e2e/layers.spec.ts`: quake + event markers present, toggle hides/shows a layer, freshness indicator rendered, entity card appears on select
+- [x] T026 Run `quickstart.md` checks 1–8; cross-check one quake against the USGS site (SC-001–004, 006–008)
+- [x] T027 **Always-on gate (SC-005)**: `systemctl --user restart orrery-ingester orrery-server` → recovers; then full `reboot` → both units come back enabled and data resumes within minutes (`journalctl --user -u orrery-ingester` shows pollers ticking)
+- [x] T028 [P] Update `README.md` (+ `.env` note): how to run the ingester + the two units; Phase-2 verification
 
 ---
 

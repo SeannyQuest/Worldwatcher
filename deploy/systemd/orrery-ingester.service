@@ -1,0 +1,16 @@
+[Unit]
+Description=Orrery feed ingester (USGS quakes + GDELT events -> local Redis)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Projects/orrery
+EnvironmentFile=%h/Projects/orrery/.env
+Environment=PATH=%h/.bun/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=%h/.bun/bin/bun run src/scripts/ingest/index.ts
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=default.target
