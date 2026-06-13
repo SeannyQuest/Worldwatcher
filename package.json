@@ -7,7 +7,7 @@
     "predev": "bun run copy:cesium",
     "dev": "next dev",
     "prebuild": "bun run copy:cesium",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
     "lint": "next lint",
     "test": "vitest run",
@@ -21,6 +21,7 @@
     "resium": "^1.23.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.60.0",
     "@tailwindcss/postcss": "^4.3.1",
     "@types/node": "^25.9.3",
     "@types/react": "^19.2.17",

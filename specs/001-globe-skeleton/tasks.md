@@ -40,7 +40,7 @@ description: "Task list for 001-globe-skeleton"
 - [x] T007 Implement `src/components/globe/CesiumViewer.tsx` (`'use client'`, imports config first): one resium `<Viewer>` with Ion **world imagery + world terrain**, and the stock `timeline`/`animation`/`baseLayerPicker`/`geocoder`/`homeButton`/`fullscreenButton`/`navigationHelpButton` widgets **disabled** (contract guarantees 1–2)
 - [x] T008 Wire `src/app/(globe)/page.tsx` to load `CesiumViewer` via `next/dynamic` with `ssr:false` in a full-viewport container; set `src/app/layout.tsx` body to the blue-black field (research R2)
 - [x] T009 Add imagery/terrain load **error handling** in `CesiumViewer`: catch failures, **log before degrading** (Principle III, no silent catch), keep a recognizable globe, and recover when imagery returns (FR-010; contract guarantee 5); create `src/lib/cesium/scene-fx.ts` stub `applySceneFx(scene)` for the next phase
-- [ ] T010 [P] Playwright smoke test `tests/e2e/globe.smoke.spec.ts`: app boots, a WebGL canvas mounts, no uncaught console errors, and the disabled stock widgets are absent from the DOM (contract observables)
+- [x] T010 [P] Playwright smoke test `tests/e2e/globe.smoke.spec.ts`: app boots, a WebGL canvas mounts, no uncaught console errors, and the disabled stock widgets are absent from the DOM (contract observables)
 
 **Checkpoint**: a photoreal globe island renders locally with imagery + terrain.
 
@@ -94,11 +94,11 @@ description: "Task list for 001-globe-skeleton"
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T024 [P] Run `quickstart.md` verification checks 1–8 on the dev machine; cross-check the terminator against reality (SC-001–005, 007, 008)
-- [ ] T025 [P] Performance pass: confirm WebGL-light + ~60 fps target on the Spark; tune terrain LOD / bloom intensity if needed (SC-003; Principle IV)
-- [ ] T026 Add an SC-006 post-gate soak check: a simple long-run assertion that the clock stays within tolerance of wall-clock over hours (G1)
-- [ ] T027 [P] `README.md`: run instructions (`bun install`, `bun run copy:cesium`, `bun run dev`/`start`) + links to constitution + design docs
-- [ ] T028 Production parity: `bun run build && bun run start` renders identically to dev (the Phase-1 gate)
+- [x] T024 [P] Run `quickstart.md` verification checks 1–8 on the dev machine; cross-check the terminator against reality (SC-001–005, 007, 008)
+- [x] T025 [P] Performance pass: confirm WebGL-light + ~60 fps target on the Spark; tune terrain LOD / bloom intensity if needed (SC-003; Principle IV)
+- [x] T026 Add an SC-006 post-gate soak check: a simple long-run assertion that the clock stays within tolerance of wall-clock over hours (G1)
+- [x] T027 [P] `README.md`: run instructions (`bun install`, `bun run copy:cesium`, `bun run dev`/`start`) + links to constitution + design docs
+- [x] T028 Production parity: `bun run build && bun run start` renders identically to dev (the Phase-1 gate)
 
 ---
 

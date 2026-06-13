@@ -139,6 +139,17 @@ Three runtime issues that don't show at build time:
    reaped; a transient unit survives. The `predev`→`bun run copy:cesium` hook needs `bun` on the
    unit's `PATH` (`--setenv=PATH=/home/seannyquest/.bun/bin:...`) or it dies with exit 127. This
    prefigures the Phase-2 `orrery-server` unit (Principle I).
+4. **Controls must sit above the Cesium canvas.** Give glass chrome a high `z-index` (1000) or the
+   full-bleed WebGL canvas intercepts pointer events and the controls are dead (clicks/drag fail).
+5. **Production minification breaks on Cesium's inlined WASM.** A dependency embeds a WebAssembly
+   binary as a JS string (`` `\0asm…` ``). Both the SWC and Turbopack production minifiers convert
+   that string into a *template literal*, where its `\0`+digit octal escapes are illegal — the
+   chunk fails to parse at runtime ("Octal escape sequences are not allowed in template strings"),
+   the dynamic `GlobeApp` import dies, and the page is blank. Build passes; only runtime fails.
+   **Workaround (current):** `next build --webpack` with `optimization.minimize = false`
+   (`next.config.ts`). Unminified prod is larger but correct. Dev (Turbopack, unminified) is fine.
+   **Phase-7 follow-up:** restore minification while excluding/raw-stringing the wasm module so the
+   Vercel mirror ships a small bundle.
 
 ## Open risks carried into tasks
 

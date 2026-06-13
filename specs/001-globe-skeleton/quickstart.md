@@ -16,7 +16,7 @@ cd ~/Projects/orrery
 bun install
 # predev copies Cesium static assets into public/cesium via cpx2 (research.md R1)
 bun run dev          # http://localhost:3000
-# production parity:
+# production parity — build runs via webpack with minify off (research R10 #5):
 bun run build && bun run start
 ```
 
