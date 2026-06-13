@@ -64,8 +64,8 @@ description: "Task list for 002-always-on-layers"
 
 **Independent Test**: Geolocated events appear at plausible places as accent markers and refresh on cadence.
 
-- [ ] T016 [US2] `src/components/globe/layers/EventLayer.tsx`: `useFeed('events',120_000)` → emissive **accent `#3FE0D0`** markers sized by `numArticles` (salience), capped 300; on the existing viewer (FR-003, research R6)
-- [ ] T017 [US2] Mount `EventLayer` in `GlobeApp`; make events selectable like quakes
+- [x] T016 [US2] `src/components/globe/layers/EventLayer.tsx`: `useFeed('events',120_000)` → emissive **accent `#3FE0D0`** markers sized by `numArticles` (salience), capped 300; on the existing viewer (FR-003, research R6)
+- [x] T017 [US2] Mount `EventLayer` in `GlobeApp`; make events selectable like quakes
 
 **Checkpoint**: quakes + events both live on the globe.
 
@@ -77,10 +77,10 @@ description: "Task list for 002-always-on-layers"
 
 **Independent Test**: Toggling hides/shows immediately; each layer shows "updated X ago" and flags stale when the ingester stops; selecting a marker shows its details.
 
-- [ ] T018 [P] [US3] `src/components/globe/ControlPanel.tsx`: glass panel — per-layer toggle + "updated X ago" + **stale** flag computed client-side via `freshness.ts` (I1 — authoritative); accent/glass/mono per DESIGN-LANGUAGE (FR-009/010)
-- [ ] T019 [US3] Wire visibility: `ControlPanel` toggles drive `QuakeLayer`/`EventLayer` show/hide immediately (FR-010, SC-007)
-- [ ] T020 [P] [US3] `src/components/globe/EntityDetailCard.tsx`: glass HUD bound to `viewer.selectedEntity` — quake (mag/place/time) or event (place/summary/time), times in **Central Time** (FR-011); extend `src/lib/time/format.ts` with `agoLabel`/CT absolute as needed
-- [ ] T021 [US3] Mount `ControlPanel` + `EntityDetailCard` in `GlobeApp`
+- [x] T018 [P] [US3] `src/components/globe/ControlPanel.tsx`: glass panel — per-layer toggle + "updated X ago" + **stale** flag computed client-side via `freshness.ts` (I1 — authoritative); accent/glass/mono per DESIGN-LANGUAGE (FR-009/010)
+- [x] T019 [US3] Wire visibility: `ControlPanel` toggles drive `QuakeLayer`/`EventLayer` show/hide immediately (FR-010, SC-007)
+- [x] T020 [P] [US3] `src/components/globe/EntityDetailCard.tsx`: glass HUD bound to `viewer.selectedEntity` — quake (mag/place/time) or event (place/summary/time), times in **Central Time** (FR-011); extend `src/lib/time/format.ts` with `agoLabel`/CT absolute as needed
+- [x] T021 [US3] Mount `ControlPanel` + `EntityDetailCard` in `GlobeApp`
 
 **Checkpoint**: all three stories independently functional.
 

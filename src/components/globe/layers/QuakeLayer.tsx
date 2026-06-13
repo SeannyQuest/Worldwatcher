@@ -10,7 +10,6 @@ import {
   type JulianDate,
   type Viewer,
 } from "cesium";
-import { useFeed } from "@/hooks/useFeed";
 import type { Earthquake } from "@/domains/feeds/types";
 
 // Cool→hot ramp by magnitude (emissive OSINT language, DESIGN-LANGUAGE).
@@ -38,12 +37,13 @@ function pulse(time: JulianDate, offset: number): number {
  */
 export default function QuakeLayer({
   viewer,
+  data,
   visible,
 }: {
   viewer: Viewer;
+  data: Earthquake[];
   visible: boolean;
 }) {
-  const { data } = useFeed<Earthquake>("quakes", 45_000);
   // ONE datasource instance for this component's lifetime. Cesium's
   // dataSources.add() is ASYNC, so getByName() races under StrictMode and
   // orphans a second source — holding the instance in a ref + an added-guard
