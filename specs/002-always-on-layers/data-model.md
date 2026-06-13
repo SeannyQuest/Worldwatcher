@@ -54,7 +54,7 @@ written to Redis by the ingester and read by the API, plus the Redis key schema.
 | source | string | "quakes" / "events" |
 | visible | boolean | toggle state (default on) |
 | updatedAt | number | from the snapshot meta |
-| status | "ok"\|"stale"\|"error" | client recomputes stale via `freshness.ts` if `now-updatedAt > 3×cadence` |
+| status | "ok"\|"stale"\|"error" | **client recompute is authoritative** for display: stale if `now-updatedAt > 3×cadence` (catches a dead ingester whose `meta.status` froze at "ok"). Server `meta.status` is advisory only. |
 
 ## Redis key schema (Upstash, `orrery:` namespace)
 

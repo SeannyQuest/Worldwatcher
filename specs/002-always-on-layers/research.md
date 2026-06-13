@@ -62,15 +62,21 @@ no cloud cron. Persistent enabled user units with linger do exactly that. Separa
 means a server redeploy doesn't interrupt ingestion and vice-versa, and prefigures the Phase-5 kiosk
 unit. This is the phase that *is* the always-on guarantee (SC-005).
 
+**Env loading (U1):** both units MUST get the Redis creds. Set `EnvironmentFile=%h/Projects/orrery/.env`
+in each unit (explicit — do not rely on Bun auto-loading `.env`, which is cwd-dependent and surprising
+under systemd). A boot-time check should fail loud if `UPSTASH_REDIS_REST_URL`/`_TOKEN` are missing,
+rather than silently reading an empty store.
+
 **Alternatives**: run ingestion inside the Next server (Next instrumentation/background task) —
 rejected: couples ingest lifetime to the web server, and Next isn't built for long-lived timers; the
 build spec explicitly calls for separate ingester + server roles.
 
 ## R5. Client update mechanism — polling
 
-**Decision**: Each layer polls `GET /api/feeds/<source>` every **45 s** (a small `useFeed` hook).
-The route returns `{ source, updatedAt, status, count, data }` read from Redis, with
-`Cache-Control: no-store`.
+**Decision**: Each layer polls `GET /api/feeds/<source>` on a **per-source interval** (a small
+`useFeed(source, intervalMs)` hook): **quakes 45 s**, **events 120 s** — matched to each feed's real
+cadence (USGS ~75 s, GDELT 15 min) so events aren't re-fetched ~20× per change. The route returns
+`{ source, updatedAt, status, count, data }` read from Redis, with `Cache-Control: no-store`.
 
 **Rationale**: Clarified decision — feeds change every 1–15 min, so 45 s polling is "live enough" and
 far simpler than SSE. SSE push is **deferred to Phase 3** (real-time flights/ships), where sub-minute
@@ -100,13 +106,17 @@ sufficient at Phase-2 counts.
 
 ## R7. Freshness + stale detection (FR-009, SC-006)
 
-**Decision**: The ingester writes `meta.updatedAt` (epoch ms) + `meta.status` on every successful
-poll. The client shows "updated Xs ago" (relative) per layer and flags **stale** when
-`now - updatedAt > 3 ×` that source's cadence (quakes >~4 min, events >~45 min). Absolute times shown
-to the user are Central Time (Principle V); relative "ago" is tz-agnostic.
+**Decision**: The **client recompute is the display source of truth**: a layer is shown **stale** when
+`now - meta.updatedAt > 3 ×` that source's cadence (quakes >~4 min, events >~45 min). The ingester's
+`meta.status` is **advisory only** (a hint about the *last* poll). The client shows "updated Xs ago"
+(relative) per layer; absolute times shown to the user are Central Time (Principle V); relative "ago"
+is tz-agnostic.
 
-**Rationale**: Makes staleness visible rather than silent (pairs with Principle III fail-loud on the
-ingest side).
+**Rationale**: There are two possible stale signals and they must not contradict. The decisive case is
+when the **ingester process dies entirely** — it then can't update its own `meta.status`, which would
+freeze at `"ok"` and make a dead feed *look live forever* (exactly what FR-009 forbids). Only a client
+recompute from `updatedAt` catches that, so the client recompute wins; `meta.status` is a secondary
+hint. This keeps staleness visible rather than silent (pairs with Principle III on the ingest side).
 
 ## R8. Fail-loud ingester loop (Principle III)
 
@@ -122,7 +132,8 @@ loop that swallows errors is invisible data loss.
 ## Open risks carried into tasks
 
 - GDELT export occasionally lags or returns an empty/short file — handle as a stale cycle (log, keep
-  last), don't crash.
+  last), don't crash. **A task MUST explicitly test the empty/short-export path** (`gdelt.normalize("")`
+  → `[]`, poller keeps last snapshot + logs, no throw).
 - Cesium entity count during an earthquake swarm — monitor; have the `PointPrimitiveCollection`
   fallback ready if perf dips (Principle IV).
 - Upstash REST rate/size: snapshots are small JSON (≤ a few hundred KB) — well within limits.
