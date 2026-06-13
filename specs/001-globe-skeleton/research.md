@@ -125,6 +125,21 @@ continuum (Phase 4) will widen the zoom clamp and add fly-to presets, not replac
 **Alternatives**: custom camera rig — rejected for Phase 1 (unnecessary); revisit only if the
 default controller proves jittery on the Spark.
 
+## R10. Dev-serve gotchas (found during implementation)
+
+Three runtime issues that don't show at build time:
+1. **`widgets.css` is required.** Import `cesium/Build/Cesium/Widgets/widgets.css` in the client
+   component — without it the viewer container collapses to 0 height and only the page
+   background shows. (Build passes regardless; it's a runtime layout failure.)
+2. **Next 16 blocks cross-origin dev resources by host.** Reaching the dev server by hostname
+   (`http://dorothy:3000`) blocks the client bundle unless the host is in `allowedDevOrigins`
+   in `next.config.ts`. Set `["dorothy","100.103.154.48","192.168.1.179"]`. (Production/`start`
+   is unaffected; this is dev-mode only.)
+3. **Run the dev/prod server as a `systemd --user` unit with `PATH` set.** Background shells get
+   reaped; a transient unit survives. The `predev`→`bun run copy:cesium` hook needs `bun` on the
+   unit's `PATH` (`--setenv=PATH=/home/seannyquest/.bun/bin:...`) or it dies with exit 127. This
+   prefigures the Phase-2 `orrery-server` unit (Principle I).
+
 ## Open risks carried into tasks
 
 - Bloom + ambient-occlusion together render incorrectly in Cesium (known upstream issue #6847) —

@@ -4,6 +4,10 @@
 // before any Cesium asset/Worker loads (research R1/R6).
 import { SCENE_TUNING } from "@/lib/cesium/config";
 
+// Cesium's widget stylesheet — WITHOUT this the viewer container collapses to
+// zero height and only the page background shows.
+import "cesium/Build/Cesium/Widgets/widgets.css";
+
 import { useEffect, useRef } from "react";
 import { Viewer as ResiumViewer, type CesiumComponentRef } from "resium";
 import { Terrain, type Viewer as CesiumViewerInstance } from "cesium";
