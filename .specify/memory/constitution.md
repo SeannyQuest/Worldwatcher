@@ -1,11 +1,12 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: 1.1.0 → 1.1.1
-Bump rationale: PATCH — analyze remediation: standardized the Ion token env name to
-  NEXT_PUBLIC_CESIUM_ION_TOKEN and sanctioned Tailwind in the stack. (1.1.0 added Principle VI
-  — Distinct Visual Craft — after visual appeal became a non-negotiable + design research.)
-Modified principles: none redefined; one added in 1.1.0 (VI); II clarified (Tailwind) in 1.1.1.
+Version change: 1.1.1 → 1.2.0
+Bump rationale: MINOR — Phase 2 replaced the hot store from Upstash (cloud) to a **local Redis**
+  on the always-on host (Docker container), to better serve Principle I (the wall display keeps
+  serving the last snapshot through an internet outage). Stack pillar changed → amendment, not
+  ad-hoc. (1.1.1 standardized the Ion token env + sanctioned Tailwind; 1.1.0 added Principle VI.)
+Modified principles: II (Redis: Upstash → local Redis). VI added in 1.1.0.
 Added sections: Core Principles VI; references to docs/DESIGN-LANGUAGE.md and docs/DATA-SOURCES.md.
 Removed sections: none.
 Templates requiring review for alignment:
@@ -35,11 +36,14 @@ defining property is that the wall display never goes dark.
 
 ### II. Toto-Native Stack Discipline
 The stack is fixed: Next.js 16, **Bun** (never `npm`), **Prisma 6** (never 7 — url-in-schema
-breaks on 7), Upstash Redis, TypeScript throughout, with **Tailwind CSS** as the styling
-utility layer (the design language in `docs/DESIGN-LANGUAGE.md` — not framework defaults —
-dictates the actual look). Reuse the trendlinev9 Redis (namespaced keys) and a dedicated Orrery
-Neon database. Builds and scripts MUST invoke `bun`. Replacing any of these requires a
-constitution amendment, not an ad-hoc choice. **Rationale:** a
+breaks on 7), **local Redis** on the always-on host (Docker container, `127.0.0.1:6379`, via
+`ioredis`) as the hot store, TypeScript throughout, with **Tailwind CSS** as the styling utility
+layer (the design language in `docs/DESIGN-LANGUAGE.md` — not framework defaults — dictates the
+actual look). A dedicated Orrery Neon database arrives in Phase 6 for retention. Builds and
+scripts MUST invoke `bun`. Replacing any of these requires a constitution amendment, not an
+ad-hoc choice. **Rationale for local (not cloud) Redis:** Principle I — the hot store must not
+depend on the public internet, so a network outage degrades gracefully (last snapshot still
+served) instead of going dark. **Rationale:** a
 known-good stack on this exact box removes a whole class of environment failures.
 
 ### III. Fail Loud in Ingesters (NON-NEGOTIABLE)
@@ -83,8 +87,8 @@ the end.
 - **Secrets:** `.env` is chmod 600 and never committed; `.gitignore` excludes it. The Cesium
   Ion token is browser-side but still never committed; because it is consumed in the browser it
   MUST carry Next's `NEXT_PUBLIC_` prefix. Required env: `NEXT_PUBLIC_CESIUM_ION_TOKEN`,
-  `NASA_FIRMS_KEY`, `AISSTREAM_KEY`, `UPSTASH_REDIS_REST_URL`/`_TOKEN`, `DATABASE_URL` +
-  `DATABASE_URL_UNPOOLED`.
+  `REDIS_URL` (local, e.g. `redis://127.0.0.1:6379`), and later `NASA_FIRMS_KEY`, `AISSTREAM_KEY`,
+  `DATABASE_URL` + `DATABASE_URL_UNPOOLED` (Phase 6 retention).
 - **Data sources:** free tier only — GDELT, adsb.fi/airplanes.live, aisstream.io, USGS, NWS +
   RainViewer, NASA FIRMS, Celestrak, astronomy-engine. Respect each provider's rate limits.
 - **Persistence split:** Redis holds hot/latest snapshots; Neon holds a rolling ~24h history
@@ -110,4 +114,4 @@ a principle, MINOR for adding one or materially expanding guidance, PATCH for cl
 Every plan MUST pass its Constitution Check; unjustified complexity or stack deviation is
 grounds to reject the plan.
 
-**Version**: 1.1.1 | **Ratified**: 2026-06-13 | **Last Amended**: 2026-06-13
+**Version**: 1.2.0 | **Ratified**: 2026-06-13 | **Last Amended**: 2026-06-13

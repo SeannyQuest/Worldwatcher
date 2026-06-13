@@ -20,9 +20,9 @@ description: "Task list for 002-always-on-layers"
 
 ## Phase 1: Setup
 
-- [ ] T001 Add deps via `bun add`: `@upstash/redis`, `fflate`; set `UPSTASH_REDIS_REST_URL`/`_TOKEN` in `.env` (reuse trendlinev9 instance), `chmod 600 .env`
-- [ ] T002 [P] `src/lib/redis.ts`: `@upstash/redis` client + `orrery:` key helpers (`feedKey(source)`, `metaKey(source)`) + `assertRedisEnv()` that **fails loud** if `UPSTASH_*` are unset (U1)
-- [ ] T003 [P] `src/domains/feeds/types.ts`: `Earthquake`, `WorldEvent`, `FeedSnapshot`, `FeedStatus`, `FeedSource` per data-model.md
+- [x] T001 Add deps via `bun add`: `@upstash/redis`, `fflate`; set `UPSTASH_REDIS_REST_URL`/`_TOKEN` in `.env` (reuse trendlinev9 instance), `chmod 600 .env`
+- [x] T002 [P] `src/lib/redis.ts`: `@upstash/redis` client + `orrery:` key helpers (`feedKey(source)`, `metaKey(source)`) + `assertRedisEnv()` that **fails loud** if `UPSTASH_*` are unset (U1)
+- [x] T003 [P] `src/domains/feeds/types.ts`: `Earthquake`, `WorldEvent`, `FeedSnapshot`, `FeedStatus`, `FeedSource` per data-model.md
 
 ---
 
@@ -30,14 +30,14 @@ description: "Task list for 002-always-on-layers"
 
 **⚠️ CRITICAL**: ingest → Redis → API must work before any layer can render.
 
-- [ ] T004 `src/domains/feeds/usgs.ts`: `fetchQuakes()` + pure `normalizeQuakes(geojson) -> Earthquake[]` (USGS 2.5_day feed; `[lon,lat,depth]`, epoch-ms `time`; drop coordinate/mag-less features) — research R1
-- [ ] T005 `src/domains/feeds/gdelt.ts`: `fetchEvents()` (lastupdate.txt → download `.export.CSV.zip` → unzip via `fflate`) + pure `normalizeEvents(tsv) -> WorldEvent[]` (valid geo only, sort by `numArticles` desc, top ≤300; drop `0/0`); **empty/short export → `[]`, never throws** (R1) — research R2
-- [ ] T006 [P] `src/domains/feeds/freshness.ts`: `isStale(updatedAt, cadenceMs, now)` (stale if `now-updatedAt > 3×cadence`) + `agoLabel(updatedAt, now)` ("updated Xs ago") — **client-authoritative** (I1)
-- [ ] T007 `src/scripts/ingest/poller.ts`: self-scheduling fail-loud poller — `runPoller({source, cadenceMs, fetchFn})`; on success writes snapshot + `:meta {updatedAt, status:'ok', count}`; on error **logs context+error first**, keeps last snapshot, re-schedules; never overlaps (setTimeout, not setInterval) — ingester-contract §1–4
-- [ ] T008 `src/scripts/ingest/index.ts`: entrypoint — `assertRedisEnv()`, register quakes (75 s) + events (15 min) pollers, run once immediately then on cadence; process-level handlers log + exit non-zero on uncaught (let systemd restart) — Principle III
-- [ ] T009 `src/app/api/feeds/[source]/route.ts`: read `orrery:feed:<source>` + `:meta` → `{source,updatedAt,status,count,data}` (`no-store`; unknown source 404; missing data 200 + `data:[]`,`status:'error'`) — contracts/api-feeds.md
-- [ ] T010 [P] Vitest `tests/unit/feeds.test.ts`: `normalizeQuakes` (sample GeoJSON, drops bad feature), `normalizeEvents` (sample TSV → top-N sorted, **empty string → []** R1), `freshness.isStale`/`agoLabel`
-- [ ] T011 Verify backbone: run `bun run src/scripts/ingest/index.ts` once → `orrery:feed:quakes` non-empty + `:meta.status==='ok'`; `GET /api/feeds/quakes` returns `count>0`
+- [x] T004 `src/domains/feeds/usgs.ts`: `fetchQuakes()` + pure `normalizeQuakes(geojson) -> Earthquake[]` (USGS 2.5_day feed; `[lon,lat,depth]`, epoch-ms `time`; drop coordinate/mag-less features) — research R1
+- [x] T005 `src/domains/feeds/gdelt.ts`: `fetchEvents()` (lastupdate.txt → download `.export.CSV.zip` → unzip via `fflate`) + pure `normalizeEvents(tsv) -> WorldEvent[]` (valid geo only, sort by `numArticles` desc, top ≤300; drop `0/0`); **empty/short export → `[]`, never throws** (R1) — research R2
+- [x] T006 [P] `src/domains/feeds/freshness.ts`: `isStale(updatedAt, cadenceMs, now)` (stale if `now-updatedAt > 3×cadence`) + `agoLabel(updatedAt, now)` ("updated Xs ago") — **client-authoritative** (I1)
+- [x] T007 `src/scripts/ingest/poller.ts`: self-scheduling fail-loud poller — `runPoller({source, cadenceMs, fetchFn})`; on success writes snapshot + `:meta {updatedAt, status:'ok', count}`; on error **logs context+error first**, keeps last snapshot, re-schedules; never overlaps (setTimeout, not setInterval) — ingester-contract §1–4
+- [x] T008 `src/scripts/ingest/index.ts`: entrypoint — `assertRedisEnv()`, register quakes (75 s) + events (15 min) pollers, run once immediately then on cadence; process-level handlers log + exit non-zero on uncaught (let systemd restart) — Principle III
+- [x] T009 `src/app/api/feeds/[source]/route.ts`: read `orrery:feed:<source>` + `:meta` → `{source,updatedAt,status,count,data}` (`no-store`; unknown source 404; missing data 200 + `data:[]`,`status:'error'`) — contracts/api-feeds.md
+- [x] T010 [P] Vitest `tests/unit/feeds.test.ts`: `normalizeQuakes` (sample GeoJSON, drops bad feature), `normalizeEvents` (sample TSV → top-N sorted, **empty string → []** R1), `freshness.isStale`/`agoLabel`
+- [x] T011 Verify backbone: run `bun run src/scripts/ingest/index.ts` once → `orrery:feed:quakes` non-empty + `:meta.status==='ok'`; `GET /api/feeds/quakes` returns `count>0`
 
 **Checkpoint**: real data flows ingest → Redis → API.
 
@@ -49,10 +49,10 @@ description: "Task list for 002-always-on-layers"
 
 **Independent Test**: Open the app; quakes from the USGS feed appear at correct epicenters, pulse, and a new one shows up within minutes — no reload.
 
-- [ ] T012 [US1] `src/hooks/useFeed.ts`: `useFeed(source, intervalMs)` polls `/api/feeds/<source>`, returns `{data, updatedAt, status}`; per-source interval (quakes 45 s) — A1
-- [ ] T013 [US1] `src/components/globe/layers/QuakeLayer.tsx`: `useFeed('quakes',45_000)` → for each quake an emissive point sized by `mag` + an **expanding pulse ring** (`CallbackProperty` radius/alpha loop), color ramp cool→hot by magnitude; renders on the viewer passed from `GlobeApp` (FR-002, research R6)
-- [ ] T014 [US1] Mount `QuakeLayer` in `GlobeApp` (pass the live `viewer`); confirm it renders on the **existing** Phase-1 scene without disturbing lighting/rotation/time control (FR-012)
-- [ ] T015 [US1] Make quake markers selectable (set `viewer.selectedEntity` with the quake's data) so US3's detail card can read it
+- [x] T012 [US1] `src/hooks/useFeed.ts`: `useFeed(source, intervalMs)` polls `/api/feeds/<source>`, returns `{data, updatedAt, status}`; per-source interval (quakes 45 s) — A1
+- [x] T013 [US1] `src/components/globe/layers/QuakeLayer.tsx`: `useFeed('quakes',45_000)` → for each quake an emissive point sized by `mag` + an **expanding pulse ring** (`CallbackProperty` radius/alpha loop), color ramp cool→hot by magnitude; renders on the viewer passed from `GlobeApp` (FR-002, research R6)
+- [x] T014 [US1] Mount `QuakeLayer` in `GlobeApp` (pass the live `viewer`); confirm it renders on the **existing** Phase-1 scene without disturbing lighting/rotation/time control (FR-012)
+- [x] T015 [US1] Make quake markers selectable (set `viewer.selectedEntity` with the quake's data) so US3's detail card can read it
 
 **Checkpoint**: live pulsing quakes, auto-refresh — **MVP**.
 

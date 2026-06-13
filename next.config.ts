@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
   // through Next's transpile pipeline normalizes it. (research R10)
   transpilePackages: ["resium", "cesium"],
 
+  // Dev uses Turbopack; an empty config silences the "webpack config without turbopack
+  // config" error so the webpack hook below applies ONLY to `next build --webpack`.
+  turbopack: {},
+
   // The always-on instance is reached over Tailscale/LAN by hostname, so dev-mode
   // cross-origin protection must allow those origins or the client bundle is blocked.
   allowedDevOrigins: ["dorothy", "100.103.154.48", "192.168.1.179"],

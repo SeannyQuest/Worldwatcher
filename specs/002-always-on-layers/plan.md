@@ -19,11 +19,12 @@ always-on guarantee this phase exists to prove. No Neon/Prisma yet (retention is
 
 **Language/Version**: TypeScript 5.x on Bun 1.3.13 (never npm).
 
-**Primary Dependencies**: existing Next 16 / React 19 / cesium / resium; **new**: `@upstash/redis`
-(REST client, both processes), `fflate` (unzip GDELT export). No Prisma/Neon this phase.
+**Primary Dependencies**: existing Next 16 / React 19 / cesium / resium; **new**: `ioredis` (local
+Redis client, both processes), `fflate` (unzip GDELT export). No Prisma/Neon this phase.
 
-**Storage**: **Upstash Redis only** (reuse trendlinev9 instance, `orrery:` namespace). Hot/latest
-snapshots + per-feed meta. No persisted history (Phase 6).
+**Storage**: **Local Redis only** (Docker `orrery-redis`, `127.0.0.1:6379`, `ioredis`, `orrery:`
+namespace) — chosen over cloud Upstash for Principle I (research R3). Hot/latest snapshots + per-feed
+meta. No persisted history (Phase 6).
 
 **Testing**: Vitest (normalizers: USGS GeoJSON→Earthquake, GDELT TSV→WorldEvent, stale logic) +
 Playwright (layers render, toggle hides/shows, freshness indicator present). Always-on (restart/reboot)

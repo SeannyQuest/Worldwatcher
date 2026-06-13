@@ -34,19 +34,24 @@ all geolocated events, from which we pick the most-covered. 15-min cadence, no k
 **Alternatives**: GEO 2.0 API (keyword, GeoJSON — clean but topic-bound; revisit for *themed* layers
 later) · BigQuery GDELT (needs GCP creds) — rejected, not keyless.
 
-## R3. Hot store — Redis only (no Neon this phase)
+## R3. Hot store — local Redis only (no Neon this phase)
 
-**Decision**: Use **Upstash Redis** (reuse the trendlinev9 instance, namespaced keys) via
-`@upstash/redis` (REST client — works in both the standalone Bun ingester and Next route handlers).
-Keys: `orrery:feed:<source>` (the JSON snapshot) and `orrery:feed:<source>:meta`
-(`{updatedAt, status, count}`). **No Neon/Prisma in Phase 2** — there is no persisted history; the
-~24h retention + time-machine is Phase 6.
+**Decision** *(amended 2026-06-13 — was Upstash)*: Use a **local Redis** on the always-on host — a
+Docker container `orrery-redis` (`redis:7-alpine`, `--appendonly yes`, named volume,
+`--restart unless-stopped`, bound to `127.0.0.1:6379`) — reached via **`ioredis`** (`REDIS_URL`).
+Keys: `orrery:feed:<source>` (JSON snapshot) + `orrery:feed:<source>:meta` (`{updatedAt,status,count}`).
+**No Neon/Prisma in Phase 2** — no persisted history; the ~24h retention + time-machine is Phase 6.
 
-**Rationale**: Spec shows hot/latest only. Adding Neon now would be unused scaffolding (YAGNI).
-`@upstash/redis` is HTTP-based so the ingester process and the Next server both reach it identically.
+**Rationale**: **Principle I** — the always-on hot store must not depend on the public internet.
+Upstash (cloud) would go dark in a network outage; a local Redis keeps serving the last snapshot
+(graceful degradation), which is the whole point of the wall display. Docker needs no sudo (user is
+in the `docker` group) and the daemon restarts the container on boot. `ioredis` is a small,
+swap-in-one-file client (`src/lib/redis.ts`); no creds needed for a localhost-only bind.
 
-**Alternatives**: stand up Neon now — rejected (no Phase-2 requirement reads/writes history).
-node-redis/ioredis TCP client — Upstash REST is simpler and matches the existing trendlinev9 setup.
+**Alternatives**: Upstash cloud REST (`@upstash/redis`) — rejected: adds an internet dependency to
+the always-on store + needs creds not present on the box. The optional **Vercel mirror** (later) will
+need its *own* Redis (it can't reach Toto's localhost) — a Phase-7 concern, not now. Neon now —
+rejected (no Phase-2 history requirement).
 
 ## R4. Two-process always-on topology (the backbone)
 
