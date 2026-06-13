@@ -70,7 +70,7 @@ description: "Task list for 001-globe-skeleton"
 
 - [ ] T016 [US2] Configure Cesium's default `ScreenSpaceCameraController` (rotate/zoom/tilt on for pointer+touch); clamp `minimumZoomDistance`/`maximumZoomDistance` to the near-Earth band per data-model View State validation (FR-005; research R9)
 - [ ] T017 [US2] Responsive fill/resize: full-viewport container, handle window resize without distortion; verify at a second resolution (FR-008; SC-005)
-- [ ] T018 [P] [US2] Wire `isInteracting`: pointer/key listeners set the interacting flag to pause ambient rotation and resume after an idle timeout (integrates with T014)
+- [ ] T018 [P] [US2] Wire `isInteracting`: pointer/key listeners set the interacting flag to pause ambient rotation and resume after a **10 s** idle timeout (integrates with T014)
 
 **Checkpoint**: User Stories 1 AND 2 both work — a cinematic globe you can fly around.
 
@@ -84,7 +84,7 @@ description: "Task list for 001-globe-skeleton"
 
 - [ ] T019 [P] [US3] `src/lib/time/format.ts`: format `JulianDate` → **Central Time** (America/Chicago) display string + LIVE/SCRUBBED label; clock storage stays UTC/Julian (Principle V; contract guarantee 1)
 - [ ] T020 [P] [US3] Vitest `tests/unit/time-control.test.ts`: live↔scrubbed transitions, NOW resets `currentTime`≈now + `shouldAnimate=true` + `multiplier=1`, and CT formatting (contract observables)
-- [ ] T021 [US3] `src/components/globe/TimeControl.tsx`: glass control bound to `viewer.clock` — display `currentTime` in CT, scrubbing sets `clock.currentTime` (lighting follows), **NOW** resets to `JulianDate.now()` + live tracking (FR-006/007; data-model Time State)
+- [ ] T021 [US3] `src/components/globe/TimeControl.tsx`: glass control bound to `viewer.clock` — display `currentTime` in CT, scrubbing sets `clock.currentTime` (lighting follows), **NOW** resets to `JulianDate.now()` + live tracking (FR-006/007; data-model Time State). Throttle/debounce scrub→clock updates (~30–60 Hz cap) so rapid back-and-forth scrubbing keeps lighting smooth without flicker (spec Edge Cases)
 - [ ] T022 [US3] Style `TimeControl` per DESIGN-LANGUAGE: dark glass panel, `#3FE0D0` accent, JetBrains Mono readout — no framework defaults (FR-013)
 - [ ] T023 [US3] Mount `TimeControl` in `src/app/(globe)/page.tsx` over the viewer; expose `viewer`/`clock` via ref or context (contract guarantee 7)
 
