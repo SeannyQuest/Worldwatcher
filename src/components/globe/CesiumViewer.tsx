@@ -10,7 +10,12 @@ import "cesium/Build/Cesium/Widgets/widgets.css";
 
 import { useEffect, useRef } from "react";
 import { Viewer as ResiumViewer, type CesiumComponentRef } from "resium";
-import { Cartesian3, Terrain, type Viewer as CesiumViewerInstance } from "cesium";
+import {
+  Cartesian3,
+  ClockStep,
+  Terrain,
+  type Viewer as CesiumViewerInstance,
+} from "cesium";
 import { applySceneFx } from "@/lib/cesium/scene-fx";
 
 /**
@@ -18,7 +23,11 @@ import { applySceneFx } from "@/lib/cesium/scene-fx";
  * atmosphere, bloom, the star backdrop, and ambient auto-rotation. Later phases
  * extend THIS viewer rather than creating new scenes.
  */
-export default function CesiumViewer() {
+export default function CesiumViewer({
+  onReady,
+}: {
+  onReady?: (viewer: CesiumViewerInstance) => void;
+}) {
   const ref = useRef<CesiumComponentRef<CesiumViewerInstance>>(null);
   const interacting = useRef(false);
   const idleTimer = useRef<number | null>(null);
@@ -64,6 +73,17 @@ export default function CesiumViewer() {
       // Keep the render loop continuous so ambient rotation animates every frame.
       viewer.scene.requestRenderMode = false;
 
+      // Live by default: SYSTEM_CLOCK pins currentTime to real "now" every tick,
+      // so the terminator always tracks the real Sun with zero drift (FR-004, SC-006).
+      viewer.clock.clockStep = ClockStep.SYSTEM_CLOCK;
+
+      // Camera controls (FR-005): keep Cesium's default ScreenSpaceCameraController
+      // for rotate/zoom/tilt; clamp the zoom to the near-Earth band (data-model
+      // View State). Phase 4 widens this for the space continuum.
+      const ctrl = viewer.scene.screenSpaceCameraController;
+      ctrl.minimumZoomDistance = 2_000; // ~2 km — close enough to study a region
+      ctrl.maximumZoomDistance = 5.0e7; // ~50,000 km — keeps Earth in frame
+
       // Ambient auto-rotation while idle (FR-014). Paused during interaction.
       // rotate() about Earth's polar axis (UNIT_Z) ORBITS the globe — unlike
       // rotateRight(), which only pans the camera's own view. Time-based (dt)
@@ -91,6 +111,8 @@ export default function CesiumViewer() {
       canvas.addEventListener("pointerdown", markInteract);
       canvas.addEventListener("wheel", markInteract, { passive: true });
       window.addEventListener("keydown", markInteract);
+
+      onReady?.(viewer);
 
       return () => {
         if (!viewer.isDestroyed()) viewer.clock.onTick.removeEventListener(onTick);

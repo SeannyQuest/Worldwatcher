@@ -44,3 +44,72 @@ body {
 .accent {
   color: var(--accent);
 }
+
+/* --- Glass time control (FR-013) --- */
+.time-control {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  width: min(560px, 92vw);
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 1000; /* above Cesium's widget/canvas stacking so controls are clickable */
+}
+
+.time-readout {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  letter-spacing: 0.05em;
+}
+
+.time-value {
+  color: var(--text);
+}
+
+.time-scrubbed {
+  color: #ffcf6b; /* warm amber when pinned off-live */
+}
+
+.time-slider {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+.time-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 12px;
+}
+
+.time-hint {
+  opacity: 0.65;
+}
+
+.now-btn {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  color: var(--accent);
+  border-radius: 8px;
+  padding: 4px 16px;
+  font-family: inherit;
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.now-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--accent) 28%, transparent);
+}
+
+.now-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
