@@ -22,11 +22,11 @@ description: "Task list for 001-globe-skeleton"
 
 **Purpose**: Stand up the Next.js 16 + Bun project and the Cesium asset pipeline.
 
-- [ ] T001 Scaffold Next.js 16 App Router + TypeScript project at repo root with **Bun** (never npm): `package.json`, `tsconfig.json`, `next.config.ts`, `src/app/layout.tsx`, placeholder `src/app/page.tsx`
-- [ ] T002 [P] Install deps via `bun add`: `cesium`, `resium`, `cpx2`, `tailwindcss` (+ postcss/autoprefixer); init Tailwind and import it from `src/app/globals.css`
-- [ ] T003 Add Cesium static-asset copy: a `copy:cesium` script using `cpx2` to copy `node_modules/cesium/Build/Cesium/{Workers,Assets,Widgets,ThirdParty}` → `public/cesium/`, wired to `predev`/`prebuild` in `package.json` (research R1; `public/cesium/` already gitignored)
-- [ ] T004 [P] Establish design tokens + fonts: `src/app/globals.css` (deep blue-black background, `--accent: #3FE0D0`, glass utility classes) and `next/font` for **Space Grotesk** + **JetBrains Mono** in `src/app/layout.tsx` (DESIGN-LANGUAGE.md, locked values)
-- [ ] T005 [P] Create `.env` from `.env.example`, set `NEXT_PUBLIC_CESIUM_ION_TOKEN` (user pastes the Ion token), `chmod 600 .env`; confirm `.gitignore` excludes `.env`
+- [x] T001 Scaffold Next.js 16 App Router + TypeScript project at repo root with **Bun** (never npm): `package.json`, `tsconfig.json`, `next.config.ts`, `src/app/layout.tsx`, placeholder `src/app/page.tsx`
+- [x] T002 [P] Install deps via `bun add`: `cesium`, `resium`, `cpx2`, `tailwindcss` (+ postcss/autoprefixer); init Tailwind and import it from `src/app/globals.css`
+- [x] T003 Add Cesium static-asset copy: a `copy:cesium` script using `cpx2` to copy `node_modules/cesium/Build/Cesium/{Workers,Assets,Widgets,ThirdParty}` → `public/cesium/`, wired to `predev`/`prebuild` in `package.json` (research R1; `public/cesium/` already gitignored)
+- [x] T004 [P] Establish design tokens + fonts: `src/app/globals.css` (deep blue-black background, `--accent: #3FE0D0`, glass utility classes) and `next/font` for **Space Grotesk** + **JetBrains Mono** in `src/app/layout.tsx` (DESIGN-LANGUAGE.md, locked values)
+- [x] T005 [P] Create `.env` from `.env.example`, set `NEXT_PUBLIC_CESIUM_ION_TOKEN` (user pastes the Ion token), `chmod 600 .env`; confirm `.gitignore` excludes `.env`
 
 ---
 
@@ -36,10 +36,10 @@ description: "Task list for 001-globe-skeleton"
 
 **⚠️ CRITICAL**: No user story can begin until the `<Viewer>` mounts with imagery.
 
-- [ ] T006 Implement `src/lib/cesium/config.ts`: set `window.CESIUM_BASE_URL = '/cesium'` and `Ion.defaultAccessToken` from `NEXT_PUBLIC_CESIUM_ION_TOKEN` **before** any Cesium asset loads; export scene-tuning constants (research R1/R6)
-- [ ] T007 Implement `src/components/globe/CesiumViewer.tsx` (`'use client'`, imports config first): one resium `<Viewer>` with Ion **world imagery + world terrain**, and the stock `timeline`/`animation`/`baseLayerPicker`/`geocoder`/`homeButton`/`fullscreenButton`/`navigationHelpButton` widgets **disabled** (contract guarantees 1–2)
-- [ ] T008 Wire `src/app/(globe)/page.tsx` to load `CesiumViewer` via `next/dynamic` with `ssr:false` in a full-viewport container; set `src/app/layout.tsx` body to the blue-black field (research R2)
-- [ ] T009 Add imagery/terrain load **error handling** in `CesiumViewer`: catch failures, **log before degrading** (Principle III, no silent catch), keep a recognizable globe, and recover when imagery returns (FR-010; contract guarantee 5); create `src/lib/cesium/scene-fx.ts` stub `applySceneFx(scene)` for the next phase
+- [x] T006 Implement `src/lib/cesium/config.ts`: set `window.CESIUM_BASE_URL = '/cesium'` and `Ion.defaultAccessToken` from `NEXT_PUBLIC_CESIUM_ION_TOKEN` **before** any Cesium asset loads; export scene-tuning constants (research R1/R6)
+- [x] T007 Implement `src/components/globe/CesiumViewer.tsx` (`'use client'`, imports config first): one resium `<Viewer>` with Ion **world imagery + world terrain**, and the stock `timeline`/`animation`/`baseLayerPicker`/`geocoder`/`homeButton`/`fullscreenButton`/`navigationHelpButton` widgets **disabled** (contract guarantees 1–2)
+- [x] T008 Wire `src/app/(globe)/page.tsx` to load `CesiumViewer` via `next/dynamic` with `ssr:false` in a full-viewport container; set `src/app/layout.tsx` body to the blue-black field (research R2)
+- [x] T009 Add imagery/terrain load **error handling** in `CesiumViewer`: catch failures, **log before degrading** (Principle III, no silent catch), keep a recognizable globe, and recover when imagery returns (FR-010; contract guarantee 5); create `src/lib/cesium/scene-fx.ts` stub `applySceneFx(scene)` for the next phase
 - [ ] T010 [P] Playwright smoke test `tests/e2e/globe.smoke.spec.ts`: app boots, a WebGL canvas mounts, no uncaught console errors, and the disabled stock widgets are absent from the DOM (contract observables)
 
 **Checkpoint**: a photoreal globe island renders locally with imagery + terrain.
@@ -52,11 +52,11 @@ description: "Task list for 001-globe-skeleton"
 
 **Independent Test**: Open the app untouched; confirm photoreal Earth + correct terminator (vs external day/night map) + atmosphere/bloom/stars + slow auto-rotation.
 
-- [ ] T011 [US1] In `scene-fx.ts`: enable `globe.enableLighting = true` (real day/night terminator driven by `viewer.clock`) and `skyAtmosphere` with tuned `brightnessShift` (FR-002/003/004; research R4)
-- [ ] T012 [US1] In `scene-fx.ts`: set `scene.highDynamicRange = true` and enable **bloom** (AO off — upstream issue #6847), tuned `glowOnly=false`/`contrast`/`brightness` so only the limb + emissive elements glow (FR-012; research R4)
-- [ ] T013 [P] [US1] Star/space backdrop: default `SkyBox` stars on; ensure the deep blue-black field shows behind the canvas at the limb (FR-011)
-- [ ] T014 [US1] Ambient auto-rotation in `CesiumViewer`: slow camera yaw on `clock.onTick` while `isInteracting === false` (View State); structure so US2 can pause it (FR-014; data-model; research R7)
-- [ ] T015 [US1] Call `applySceneFx(viewer.scene)` once the viewer ref is ready; verify terminator against an external day/night map (SC-002) and the cinematic checklist (SC-007)
+- [x] T011 [US1] In `scene-fx.ts`: enable `globe.enableLighting = true` (real day/night terminator driven by `viewer.clock`) and `skyAtmosphere` with tuned `brightnessShift` (FR-002/003/004; research R4)
+- [x] T012 [US1] In `scene-fx.ts`: set `scene.highDynamicRange = true` and enable **bloom** (AO off — upstream issue #6847), tuned `glowOnly=false`/`contrast`/`brightness` so only the limb + emissive elements glow (FR-012; research R4)
+- [x] T013 [P] [US1] Star/space backdrop: default `SkyBox` stars on; ensure the deep blue-black field shows behind the canvas at the limb (FR-011)
+- [x] T014 [US1] Ambient auto-rotation in `CesiumViewer`: slow camera yaw on `clock.onTick` while `isInteracting === false` (View State); structure so US2 can pause it (FR-014; data-model; research R7)
+- [x] T015 [US1] Call `applySceneFx(viewer.scene)` once the viewer ref is ready; verify terminator against an external day/night map (SC-002) and the cinematic checklist (SC-007)
 
 **Checkpoint**: lit photoreal globe with atmosphere + bloom + stars + ambient motion — the gate's core. **This is the MVP.**
 

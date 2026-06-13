@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+/* Orrery design tokens — see docs/DESIGN-LANGUAGE.md (Photoreal Hybrid, locked). */
+:root {
+  --space: #05070d;        /* deep blue-black (not pure black) */
+  --space-2: #0a0e1a;
+  --accent: #3fe0d0;       /* LOCKED cyan-teal */
+  --text: rgba(255, 255, 255, 0.85);
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 50% 38%, var(--space-2), var(--space) 72%);
+  color: var(--text);
+  font-family: var(--font-space-grotesk), system-ui, sans-serif;
+  overflow: hidden;
+}
+
+/* Full-viewport stage that the Cesium canvas fills (FR-008). */
+.globe-root {
+  position: fixed;
+  inset: 0;
+}
+
+/* Dark "command-deck" glass — the only chrome treatment (FR-013). */
+.glass {
+  background: rgba(10, 14, 26, 0.55);
+  backdrop-filter: blur(12px) saturate(1.2);
+  -webkit-backdrop-filter: blur(12px) saturate(1.2);
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+  border-radius: 12px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.45);
+}
+
+.mono {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+}
+
+.accent {
+  color: var(--accent);
+}

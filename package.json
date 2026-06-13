@@ -1,0 +1,32 @@
+{
+  "name": "orrery",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "copy:cesium": "cpx \"node_modules/cesium/Build/Cesium/**/*\" public/cesium",
+    "predev": "bun run copy:cesium",
+    "dev": "next dev",
+    "prebuild": "bun run copy:cesium",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "test": "vitest run",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "cesium": "^1.142.0",
+    "next": "^16.2.9",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "resium": "^1.23.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.3.1",
+    "@types/node": "^25.9.3",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "cpx2": "^9.0.0",
+    "tailwindcss": "^4.3.1",
+    "typescript": "^6.0.3"
+  }
+}
